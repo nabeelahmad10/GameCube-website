@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Browser Games UI</title>
+  <style>
+    :root{
+      --bg:#050505;
+      --glass: rgba(255,255,255,.06);
+      --line: rgba(255,255,255,.10);
+      --muted: rgba(255,255,255,.70);
+      --muted2: rgba(255,255,255,.50);
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --r: 999px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(600px 300px at 50% -5%, rgba(255,255,255,.09), transparent 60%),
+                  radial-gradient(600px 500px at 105% 30%, rgba(255,255,255,.06), transparent 60%),
+                  var(--bg);
+      color:#fff;
+      overflow-x:hidden;
+    }
+
+    /* top pill nav */
+    .top{
+      position: sticky;
+      top: 16px;
+      z-index: 50;
+      display:flex;
+      justify-content:center;
+      padding: 12px 18px;
+    }
+    .topbar{
+      width: min(1200px, calc(100% - 20px));
+      height: 46px;
+      border-radius: var(--r);
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 40px rgba(0,0,0,.4);
+      display:flex;
+      align-items:center;
+      padding: 0 14px;
+      gap: 12px;
+    }
+    .iconbtn{
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border-radius: var(--r);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color:#fff;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap: 8px;
+      transition: .15s;
+      user-select:none;
+    }
+    .iconbtn:hover{ background: rgba(255,255,255,.08); }
+    .topcenter{
+      flex: 1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      opacity:.9;
+    }
+    .spark{
+      width: 16px; height:16px;
+      filter: drop-shadow(0 0 10px rgba(255,255,255,.25));
+    }
+    .right{
+      display:flex;
+      gap:10px;
+    }
+
+    /* layout */
+    .wrap{
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 18px 0 60px;
+      display:grid;
+      grid-template-columns: 1fr 560px;
+      gap: 34px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .wrap{ grid-template-columns: 1fr; }
+    }
+
+    /* left text */
+    .headline{
+      padding-top: 40px;
+    }
+    .headline h1{
+      margin: 0;
+      font-size: clamp(44px, 6vw, 76px);
+      line-height: .95;
+      letter-spacing: -0.02em;
+      font-weight: 900;
+    }
+    .headline p{
+      margin: 18px 0 0;
+      color: var(--muted);
+      max-width: 560px;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+    .row{
+      margin-top: 22px;
+      display:flex;
+      gap: 12px;
+      flex-wrap:wrap;
+    }
+    .pill{
+      border-radius: var(--r);
+      padding: 12px 18px;
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color:#fff;
+      cursor:pointer;
+      transition:.15s;
+    }
+    .pill:hover{ background: rgba(255,255,255,.08); }
+    .pill.white{
+      background: #fff;
+      color:#000;
+      border: none;
+    }
+    .pill.white:hover{ background: rgba(255,255,255,.92); }
+
+    /* right hero area */
+    .heroArea{
+      position:relative;
+      display:flex;
+      justify-content:center;
+      padding-top: 10px;
+      min-height: 620px;
+    }
+
+    /* phone-ish card */
+    .card{
+      width: 360px;
+      height: 520px;
+      border-radius: 34px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+      box-shadow: var(--shadow);
+      position:relative;
+    }
+    .art{
+      position:absolute; inset:0;
+      background:
+        radial-gradient(420px 220px at 60% 30%, rgba(0,180,255,.40), transparent 60%),
+        radial-gradient(520px 280px at 40% 55%, rgba(255,60,80,.40), transparent 60%),
+        radial-gradient(560px 340px at 60% 85%, rgba(0,255,160,.18), transparent 65%),
+        linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.55));
+      filter: saturate(1.15) contrast(1.05);
+      transform: scale(1.02);
+    }
+    .art::after{
+      content:"";
+      position:absolute; inset:-1px;
+      background:
+        linear-gradient(180deg, transparent 0%, rgba(0,0,0,.25) 35%, rgba(0,0,0,.78) 100%);
+    }
+    .badge{
+      position:absolute; top: 18px; left: 18px;
+      display:flex; gap:10px; align-items:center;
+      padding: 8px 12px;
+      border-radius: var(--r);
+      background: rgba(0,0,0,.25);
+      border: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(10px);
+      font-weight: 800;
+      font-size: 12px;
+      color: rgba(255,255,255,.9);
+    }
+    .dotlogo{
+      width: 24px; height: 24px; border-radius: 8px;
+      background: linear-gradient(135deg, rgba(255,180,0,1), rgba(255,60,60,1));
+      box-shadow: 0 10px 24px rgba(255,80,60,.25);
+    }
+
+    .content{
+      position:absolute;
+      left: 22px; right: 22px;
+      bottom: 18px;
+    }
+    .gameNameSmall{
+      font-size: 12px;
+      letter-spacing: .18em;
+      color: rgba(255,255,255,.75);
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .title{
+      margin-top: 6px;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-shadow: 0 12px 28px rgba(0,0,0,.45);
+    }
+    .btnBig{
+      margin-top: 14px;
+      width: 100%;
+      border: none;
+      border-radius: var(--r);
+      padding: 12px 14px;
+      font-weight: 900;
+      cursor:pointer;
+      background:#fff;
+      color:#000;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap: 10px;
+    }
+    .btnBig:hover{ background: rgba(255,255,255,.92); }
+    .btnGhost{
+      margin-top: 10px;
+      width: 100%;
+      border-radius: var(--r);
+      padding: 11px 14px;
+      font-weight: 900;
+      cursor:pointer;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap: 10px;
+    }
+    .btnGhost:hover{ background: rgba(255,255,255,.10); }
+
+    .progress{
+      margin-top: 12px;
+      display:flex;
+      gap: 10px;
+      align-items:center;
+    }
+    .bar{
+      height: 3px; width: 46px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.22);
+      overflow:hidden;
+    }
+    .bar > i{
+      display:block;
+      height: 100%;
+      width: 60%;
+      background: rgba(255,255,255,.85);
+      border-radius: 999px;
+    }
+
+    /* pause pill */
+    .pausePill{
+      position:absolute;
+      right: -6px;
+      bottom: 64px;
+      transform: translateX(100%);
+      height: 54px;
+      width: 110px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(10px);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap: 10px;
+      cursor:pointer;
+      box-shadow: 0 12px 34px rgba(0,0,0,.45);
+      user-select:none;
+    }
+    .pausePill:hover{ background: rgba(255,255,255,.09); }
+    .pauseIcon{
+      width: 14px; height: 14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .pauseIcon span{
+      border-radius: 2px;
+      background: rgba(255,255,255,.9);
+    }
+
+    /* small icons grid */
+    .icons{
+      position:absolute;
+      right: -8px;
+      bottom: -18px;
+      transform: translateX(100%);
+      display:grid;
+      grid-template-columns: repeat(4, 56px);
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 14px 44px rgba(0,0,0,.45);
+    }
+    .gicon{
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      cursor:pointer;
+      position:relative;
+      overflow:hidden;
+      transition: .15s;
+    }
+    .gicon:hover{ transform: translateY(-2px); background: rgba(255,255,255,.09); }
+    .gicon.active{ outline: 2px solid rgba(255,255,255,.65); outline-offset: 2px; }
+    .gicon::before{
+      content:"";
+      position:absolute; inset:-40px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), transparent 55%);
+      transform: rotate(20deg);
+    }
+    .gicon span{
+      position:absolute;
+      left: 10px; bottom: 8px;
+      font-size: 10px;
+      font-weight: 900;
+      color: rgba(255,255,255,.8);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    /* modal player */
+    .modal{
+      position: fixed; inset:0;
+      background: rgba(0,0,0,.72);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 20px;
+      z-index: 999;
+    }
+    .modal.open{ display:flex; }
+    .player{
+      width: min(920px, 96vw);
+      border-radius: 22px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 30px 90px rgba(0,0,0,.65);
+      overflow:hidden;
+    }
+    .playerTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    .playerTitle{
+      display:flex; flex-direction:column; gap:2px;
+    }
+    .playerTitle b{ font-size: 14px; }
+    .playerTitle small{ color: var(--muted2); font-weight:700; }
+    .playerBtns{
+      display:flex; gap:10px;
+    }
+    .mini{
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--r);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+    }
+    .mini:hover{ background: rgba(255,255,255,.09); }
+    canvas{
+      display:block;
+      width: 100%;
+      height: 520px;
+      background: rgba(0,0,0,.35);
+    }
+    .help{
+      padding: 10px 14px 14px;
+      color: rgba(255,255,255,.75);
+      font-weight: 700;
+      font-size: 13px;
+      border-top: 1px solid rgba(255,255,255,.10);
+    }
+    .kbd{
+      display:inline-block;
+      padding: 2px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      margin: 0 4px;
+      font-weight: 900;
+      color:#fff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <div class="top">
+    <div class="topbar">
+      <button class="iconbtn" id="backBtn" title="Back">‹</button>
+
+      <div class="topcenter" aria-hidden="true">
+        <svg class="spark" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2l1.5 6.2L20 10l-6.5 1.8L12 18l-1.5-6.2L4 10l6.5-1.8L12 2z" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <div class="right">
+        <button class="iconbtn" id="menuBtn" title="Menu">≡</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- LEFT TEXT -->
+    <div class="headline">
+      <h1>Committed to Entertainment</h1>
+      <p>
+        A console-style browser games site. Pick a game from the icons and press
+        <b> Watch Trailer</b> (Play) to start.
+      </p>
+      <div class="row">
+        <button class="pill white" id="browseBtn">Browse Games</button>
+        <button class="pill" id="howBtn">How it works</button>
+      </div>
+    </div>
+
+    <!-- RIGHT HERO -->
+    <div class="heroArea" id="games">
+      <div style="position:relative;">
+        <div class="card" id="heroCard">
+          <div class="art" id="heroArt"></div>
+
+          <div class="badge">
+            <span class="dotlogo" id="heroLogo"></span>
+            <span id="heroSubtitle">BURN POINT</span>
+          </div>
+
+          <div class="content">
+            <div class="gameNameSmall" id="heroSmall">BURN POINT</div>
+            <div class="title" id="heroTitle">Own the Drift</div>
+
+            <button class="btnBig" id="playBtn">
+              Play <span style="font-weight:900;">▶</span>
+            </button>
+            <button class="btnGhost" id="learnBtn">
+              Learn More <span style="opacity:.9;">↗</span>
+            </button>
+
+            <div class="progress" aria-hidden="true">
+              <div class="bar"><i></i></div>
+              <div class="bar" style="opacity:.55;"><i style="width:18%"></i></div>
+              <div class="bar" style="opacity:.35;"><i style="width:10%"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pausePill" id="pausePill" title="Pause / Resume">
+          <div class="pauseIcon">
+            <span></span><span></span>
+          </div>
+          <div style="font-weight:900; color:rgba(255,255,255,.85)">Pause</div>
+        </div>
+
+        <div class="icons" id="iconGrid" aria-label="Game icons"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME MODAL -->
+  <div class="modal" id="modal">
+    <div class="player">
+      <div class="playerTop">
+        <div class="playerTitle">
+          <b id="playerName">Game</b>
+          <small id="playerInfo">Loading…</small>
+        </div>
+        <div class="playerBtns">
+          <button class="mini" id="restartBtn">Restart</button>
+          <button class="mini" id="closeBtn">Close ✕</button>
+        </div>
+      </div>
+      <canvas id="c" width="960" height="520"></canvas>
+      <div class="help" id="helpText"></div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   SIMPLE GAME HUB (WORKING)
+   - Snake
+   - Pong
+   - Flappy
+   ========================= */
+
+const GAMES = [
+  {
+    id: "snake",
+    subtitle: "ARCADE",
+    small: "SNAKE",
+    title: "Eat & Grow",
+    accent: ["#ff5c7a", "#6ee7ff"],
+    help: `Controls: <span class="kbd">Arrow Keys</span> move • <span class="kbd">R</span> restart`,
+  },
+  {
+    id: "pong",
+    subtitle: "CLASSIC",
+    small: "PONG",
+    title: "Bounce Battle",
+    accent: ["#a78bfa", "#34d399"],
+    help: `Controls: <span class="kbd">W</span>/<span class="kbd">S</span> left • <span class="kbd">↑</span>/<span class="kbd">↓</span> right • <span class="kbd">R</span> restart`,
+  },
+  {
+    id: "flappy",
+    subtitle: "TAP TO FLY",
+    small: "FLAPPY",
+    title: "Sky Hop",
+    accent: ["#fbbf24", "#60a5fa"],
+    help: `Controls: <span class="kbd">Space</span> / Click to flap • <span class="kbd">R</span> restart`,
+  },
+];
+
+let active = GAMES[0];
+let paused = false;
+
+/* UI refs */
+const iconGrid = document.getElementById("iconGrid");
+const heroArt = document.getElementById("heroArt");
+const heroLogo = document.getElementById("heroLogo");
+const heroSubtitle = document.getElementById("heroSubtitle");
+const heroSmall = document.getElementById("heroSmall");
+const heroTitle = document.getElementById("heroTitle");
+
+const modal = document.getElementById("modal");
+const playerName = document.getElementById("playerName");
+const playerInfo = document.getElementById("playerInfo");
+const helpText = document.getElementById("helpText");
+
+const playBtn = document.getElementById("playBtn");
+const closeBtn = document.getElementById("closeBtn");
+const restartBtn = document.getElementById("restartBtn");
+const pausePill = document.getElementById("pausePill");
+
+document.getElementById("browseBtn").onclick = () => {
+  document.getElementById("games").scrollIntoView({ behavior: "smooth" });
+};
+document.getElementById("howBtn").onclick = () => {
+  alert("Pick a game icon → press Watch Trailer (Play) → play in the popup!");
+};
+
+document.getElementById("backBtn").onclick = () => history.back();
+document.getElementById("menuBtn").onclick = () => alert("Menu (you can add pages like: Home, Games, Profile)");
+
+function setHero(game){
+  active = game;
+  heroSubtitle.textContent = game.subtitle;
+  heroSmall.textContent = game.small;
+  heroTitle.textContent = game.title;
+
+  // accent gradient for logo + hero art tint
+  heroLogo.style.background = `linear-gradient(135deg, ${game.accent[0]}, ${game.accent[1]})`;
+  heroArt.style.background =
+    `radial-gradient(420px 220px at 60% 30%, ${hexToRgba(game.accent[1], .40)}, transparent 60%),
+     radial-gradient(520px 280px at 40% 55%, ${hexToRgba(game.accent[0], .40)}, transparent 60%),
+     radial-gradient(560px 340px at 60% 85%, rgba(0,255,160,.18), transparent 65%),
+     linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.55))`;
+  renderIcons();
+}
+
+function renderIcons(){
+  iconGrid.innerHTML = "";
+  GAMES.forEach(g=>{
+    const d = document.createElement("div");
+    d.className = "gicon" + (g.id===active.id ? " active" : "");
+    d.style.background =
+      `linear-gradient(135deg, ${hexToRgba(g.accent[0], .35)}, ${hexToRgba(g.accent[1], .18)})`;
+    d.innerHTML = `<span>${g.small}</span>`;
+    d.onclick = ()=> setHero(g);
+    iconGrid.appendChild(d);
+  });
+}
+
+function hexToRgba(hex, a){
+  const c = hex.replace("#","").trim();
+  const r = parseInt(c.slice(0,2),16);
+  const g = parseInt(c.slice(2,4),16);
+  const b = parseInt(c.slice(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+setHero(active);
+
+/* =========================
+   CANVAS GAME ENGINE
+   ========================= */
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+let raf = null;
+let currentGame = null;
+
+function openPlayer(){
+  modal.classList.add("open");
+  playerName.textContent = active.title;
+  playerInfo.textContent = active.small + " • Score: 0";
+  helpText.innerHTML = active.help;
+  paused = false;
+  startSelectedGame();
+}
+function closePlayer(){
+  modal.classList.remove("open");
+  stopGame();
+}
+function stopGame(){
+  if (raf) cancelAnimationFrame(raf);
+  raf = null;
+  currentGame = null;
+}
+function restartGame(){
+  startSelectedGame(true);
+}
+function togglePause(){
+  paused = !paused;
+}
+
+playBtn.onclick = openPlayer;
+closeBtn.onclick = closePlayer;
+restartBtn.onclick = restartGame;
+pausePill.onclick = togglePause;
+
+modal.addEventListener("click", (e)=>{
+  if (e.target === modal) closePlayer();
+});
+
+window.addEventListener("keydown",(e)=>{
+  if (e.key.toLowerCase()==="r") restartGame();
+  if (e.key.toLowerCase()==="p") togglePause();
+  if (e.key==="Escape" && modal.classList.contains("open")) closePlayer();
+});
+
+/* =========================
+   GAME: SNAKE
+   ========================= */
+function makeSnake(){
+  const W = canvas.width, H = canvas.height;
+  const cell = 18;
+  const cols = Math.floor(W / cell);
+  const rows = Math.floor(H / cell);
+
+  let dir = {x:1,y:0};
+  let nextDir = {x:1,y:0};
+  let snake = [{x: Math.floor(cols/3), y: Math.floor(rows/2)}];
+  let grow = 0;
+  let score = 0;
+
+  let food = spawnFood();
+  let t = 0;
+  let stepEvery = 8; // lower = faster
+
+  function spawnFood(){
+    while(true){
+      const f = {x: (Math.random()*cols)|0, y: (Math.random()*rows)|0};
+      if (!snake.some(s=>s.x===f.x && s.y===f.y)) return f;
+    }
+  }
+
+  function input(){
+    window.onkeydown = (e)=>{
+      const k = e.key;
+      if (k==="ArrowUp" && dir.y!==1) nextDir={x:0,y:-1};
+      if (k==="ArrowDown" && dir.y!==-1) nextDir={x:0,y:1};
+      if (k==="ArrowLeft" && dir.x!==1) nextDir={x:-1,y:0};
+      if (k==="ArrowRight" && dir.x!==-1) nextDir={x:1,y:0};
+    };
+  }
+
+  function update(){
+    dir = nextDir;
+    const head = snake[0];
+    const nh = {x: head.x + dir.x, y: head.y + dir.y};
+
+    // walls = lose
+    if (nh.x<0 || nh.y<0 || nh.x>=cols || nh.y>=rows) return lose();
+
+    // self hit = lose
+    if (snake.some((s,i)=> i>0 && s.x===nh.x && s.y===nh.y)) return lose();
+
+    snake.unshift(nh);
+
+    // eat
+    if (nh.x===food.x && nh.y===food.y){
+      score += 10;
+      grow += 2;
+      food = spawnFood();
+      stepEvery = Math.max(4, stepEvery - 0.05);
+    }
+
+    if (grow>0) grow--;
+    else snake.pop();
+
+    playerInfo.textContent = active.small + " • Score: " + score;
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+
+    // bg grid
+    ctx.globalAlpha = 0.10;
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1;
+    for (let x=0;x<=cols;x++){
+      ctx.beginPath();
+      ctx.moveTo(x*cell,0);
+      ctx.lineTo(x*cell,H);
+      ctx.stroke();
+    }
+    for (let y=0;y<=rows;y++){
+      ctx.beginPath();
+      ctx.moveTo(0,y*cell);
+      ctx.lineTo(W,y*cell);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // food
+    ctx.fillStyle = active.accent[0];
+    roundRect(food.x*cell+2, food.y*cell+2, cell-4, cell-4, 6, true);
+
+    // snake
+    snake.forEach((s,i)=>{
+      const a = i===0 ? 1 : 0.78;
+      ctx.fillStyle = hexToRgba(active.accent[1], a);
+      roundRect(s.x*cell+2, s.y*cell+2, cell-4, cell-4, 6, true);
+    });
+  }
+
+  function lose(){
+    playerInfo.textContent = active.small + " • Game Over • Score: " + score;
+    // freeze by setting paused true but not toggling global paused state
+    currentGame.dead = true;
+  }
+
+  function tick(){
+    if (!modal.classList.contains("open")) return;
+    if (!paused && !currentGame.dead){
+      t++;
+      if (t % stepEvery < 1) update();
+    }
+    draw();
+    raf = requestAnimationFrame(tick);
+  }
+
+  input();
+  return {
+    dead:false,
+    start(){ tick(); }
+  };
+}
+
+/* =========================
+   GAME: PONG
+   ========================= */
+function makePong(){
+  const W = canvas.width, H = canvas.height;
+  let scoreL = 0, scoreR = 0;
+
+  const paddleH = 90, paddleW = 12;
+  let pL = {x: 30, y: H/2 - paddleH/2, vy:0};
+  let pR = {x: W-30-paddleW, y: H/2 - paddleH/2, vy:0};
+
+  let ball = {x: W/2, y: H/2, vx: 6, vy: 3, r: 9};
+  let dead = false;
+
+  function resetBall(dir){
+    ball.x = W/2; ball.y = H/2;
+    ball.vx = 6 * dir;
+    ball.vy = (Math.random()*6 - 3) || 2;
+  }
+
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+  window.onkeydown = (e)=>{
+    const k = e.key.toLowerCase();
+    if (k==="w") pL.vy = -8;
+    if (k==="s") pL.vy = 8;
+    if (e.key==="ArrowUp") pR.vy = -8;
+    if (e.key==="ArrowDown") pR.vy = 8;
+  };
+  window.onkeyup = (e)=>{
+    const k = e.key.toLowerCase();
+    if (k==="w" || k==="s") pL.vy = 0;
+    if (e.key==="ArrowUp" || e.key==="ArrowDown") pR.vy = 0;
+  };
+
+  function update(){
+    pL.y = clamp(pL.y + pL.vy, 10, H - paddleH - 10);
+    pR.y = clamp(pR.y + pR.vy, 10, H - paddleH - 10);
+
+    ball.x += ball.vx;
+    ball.y += ball.vy;
+
+    // top/bottom
+    if (ball.y - ball.r < 10 || ball.y + ball.r > H-10) ball.vy *= -1;
+
+    // paddles collision
+    if (ball.x - ball.r < pL.x + paddleW &&
+        ball.y > pL.y && ball.y < pL.y + paddleH){
+      ball.vx = Math.abs(ball.vx) + 0.2;
+      ball.vy += (ball.y - (pL.y + paddleH/2)) * 0.03;
+    }
+    if (ball.x + ball.r > pR.x &&
+        ball.y > pR.y && ball.y < pR.y + paddleH){
+      ball.vx = -Math.abs(ball.vx) - 0.2;
+      ball.vy += (ball.y - (pR.y + paddleH/2)) * 0.03;
+    }
+
+    // score
+    if (ball.x < -50){
+      scoreR++;
+      resetBall(-1);
+    }
+    if (ball.x > W + 50){
+      scoreL++;
+      resetBall(1);
+    }
+
+    playerInfo.textContent = active.small + ` • ${scoreL} : ${scoreR}`;
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+
+    // center dashed
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = "#fff";
+    for (let y=12; y<H; y+=22){
+      ctx.fillRect(W/2-2, y, 4, 12);
+    }
+    ctx.globalAlpha = 1;
+
+    // paddles
+    ctx.fillStyle = hexToRgba(active.accent[1], .85);
+    roundRect(pL.x, pL.y, paddleW, paddleH, 8, true);
+
+    ctx.fillStyle = hexToRgba(active.accent[0], .85);
+    roundRect(pR.x, pR.y, paddleW, paddleH, 8, true);
+
+    // ball
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2);
+    ctx.fill();
+
+    // border
+    ctx.globalAlpha = 0.22;
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10,10,W-20,H-20);
+    ctx.globalAlpha = 1;
+  }
+
+  function tick(){
+    if (!modal.classList.contains("open")) return;
+    if (!paused && !dead) update();
+    draw();
+    raf = requestAnimationFrame(tick);
+  }
+
+  return { dead:false, start(){ tick(); } };
+}
+
+/* =========================
+   GAME: FLAPPY
+   ========================= */
+function makeFlappy(){
+  const W = canvas.width, H = canvas.height;
+  let bird = {x: 220, y: H/2, vy: 0, r: 14};
+  let gravity = 0.45;
+  let flap = -8.5;
+  let score = 0;
+  let dead = false;
+
+  let pipes = [];
+  let t = 0;
+
+  function reset(){
+    bird.y = H/2; bird.vy = 0;
+    pipes = [];
+    score = 0; dead = false;
+    t = 0;
+  }
+
+  function addPipe(){
+    const gap = 160;
+    const minTop = 60;
+    const maxTop = H - 60 - gap;
+    const topH = minTop + Math.random()*(maxTop-minTop);
+    pipes.push({x: W+40, top: topH, gap, w: 70, passed:false});
+  }
+
+  function doFlap(){
+    if (dead) return;
+    bird.vy = flap;
+  }
+
+  window.onclick = ()=> doFlap();
+  window.onkeydown = (e)=>{
+    if (e.code==="Space") doFlap();
+  };
+
+  function update(){
+    t++;
+    bird.vy += gravity;
+    bird.y += bird.vy;
+
+    if (t % 90 === 0) addPipe();
+
+    pipes.forEach(p=>{
+      p.x -= 4.4;
+      if (!p.passed && p.x + p.w < bird.x){
+        p.passed = true;
+        score++;
+      }
+    });
+    pipes = pipes.filter(p=> p.x > -120);
+
+    // collisions
+    if (bird.y - bird.r < 10 || bird.y + bird.r > H-10) dead = true;
+
+    pipes.forEach(p=>{
+      const inX = bird.x + bird.r > p.x && bird.x - bird.r < p.x + p.w;
+      if (inX){
+        const hitTop = bird.y - bird.r < p.top;
+        const hitBot = bird.y + bird.r > p.top + p.gap;
+        if (hitTop || hitBot) dead = true;
+      }
+    });
+
+    playerInfo.textContent = active.small + " • Score: " + score + (dead ? " • Game Over" : "");
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+
+    // bg
+    const grd = ctx.createLinearGradient(0,0,0,H);
+    grd.addColorStop(0, hexToRgba(active.accent[1], .25));
+    grd.addColorStop(1, "rgba(0,0,0,.55)");
+    ctx.fillStyle = grd;
+    ctx.fillRect(0,0,W,H);
+
+    // pipes
+    pipes.forEach(p=>{
+      ctx.fillStyle = hexToRgba(active.accent[0], .80);
+      roundRect(p.x, 10, p.w, p.top-10, 14, true);
+      roundRect(p.x, p.top+p.gap, p.w, (H-10)-(p.top+p.gap), 14, true);
+    });
+
+    // bird
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(bird.x, bird.y, bird.r, 0, Math.PI*2);
+    ctx.fill();
+
+    // border
+    ctx.globalAlpha = 0.22;
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10,10,W-20,H-20);
+    ctx.globalAlpha = 1;
+
+    // score big
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = "#fff";
+    ctx.font = "900 44px ui-sans-serif, system-ui";
+    ctx.fillText(score, W/2 - 10, 70);
+    ctx.globalAlpha = 1;
+
+    if (dead){
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = "rgba(0,0,0,.55)";
+      roundRect(W/2-220, H/2-70, 440, 140, 18, true);
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 22px ui-sans-serif, system-ui";
+      ctx.fillText("Game Over!", W/2-60, H/2-10);
+      ctx.font = "800 14px ui-sans-serif, system-ui";
+      ctx.fillStyle = "rgba(255,255,255,.8)";
+      ctx.fillText("Press R to restart", W/2-70, H/2+22);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function tick(){
+    if (!modal.classList.contains("open")) return;
+    if (!paused && !dead) update();
+    draw();
+    raf = requestAnimationFrame(tick);
+  }
+
+  reset();
+  return { dead:false, start(){ tick(); } };
+}
+
+/* start selected */
+function startSelectedGame(){
+  stopGame();
+  const id = active.id;
+  if (id==="snake") currentGame = makeSnake();
+  if (id==="pong") currentGame = makePong();
+  if (id==="flappy") currentGame = makeFlappy();
+  if (currentGame) currentGame.start();
+}
+
+/* utility: rounded rect */
+function roundRect(x,y,w,h,r,fill){
+  const rr = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+rr, y);
+  ctx.arcTo(x+w, y, x+w, y+h, rr);
+  ctx.arcTo(x+w, y+h, x, y+h, rr);
+  ctx.arcTo(x, y+h, x, y, rr);
+  ctx.arcTo(x, y, x+w, y, rr);
+  ctx.closePath();
+  if (fill) ctx.fill();
+  else ctx.stroke();
+}
+</script>
+</body>
+</html>
